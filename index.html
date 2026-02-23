@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loyalty Management Settings | Salesforce Setup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Salesforce+Sans:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f3f3f3;
+            color: #181818;
+        }
+        /* SLDS Toggle Styling */
+        .slds-toggle {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .slds-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slds-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #dddbda;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slds-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slds-slider {
+            background-color: #0176d3;
+        }
+        input:checked + .slds-slider:before {
+            transform: translateX(20px);
+        }
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+        .modal-overlay {
+            background: rgba(8, 7, 7, 0.6);
+            backdrop-filter: blur(2px);
+        }
+        mark {
+            background-color: #fff494;
+            color: inherit;
+            padding: 0 1px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Salesforce Global Header -->
+    <header class="h-12 bg-[#0176d3] flex items-center justify-between px-4 sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+            <div class="w-8 h-8 flex items-center justify-center">
+                <svg viewBox="0 0 24 24" class="w-6 h-6 text-white fill-current">
+                    <path d="M12.9,3.3l4.3,2.5l0.1,4.9l4.3,2.5l-4.3,2.5l-0.1,4.9l-4.3,2.5l-4.3-2.5l-0.1-4.9l-4.3-2.5l4.3-2.5l0.1-4.9L12.9,3.3z"></path>
+                </svg>
+            </div>
+            <div class="flex items-center text-white text-sm font-medium gap-6">
+                <span class="cursor-pointer hover:opacity-80 transition-opacity">Home</span>
+                <span class="font-bold border-b-2 border-white pb-0.5">Setup</span>
+                <span class="cursor-pointer hover:opacity-80 transition-opacity">Object Manager</span>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <div class="relative hidden md:block">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-white/70 w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                <input type="text" id="globalSearchUI" placeholder="Search Setup" class="pl-9 pr-4 py-1.5 bg-white/20 border-none rounded text-sm text-white placeholder:text-white/60 w-64 focus:bg-white focus:text-[#181818] outline-none transition-all">
+            </div>
+            <div class="flex items-center gap-4 text-white">
+                <svg class="w-5 h-5 cursor-pointer" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                <svg class="w-5 h-5 cursor-pointer" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                <div class="w-8 h-8 rounded-full bg-orange-500 border-2 border-white flex items-center justify-center text-white font-bold text-xs">JS</div>
+            </div>
+        </div>
+    </header>
+    <div class="flex flex-1 overflow-hidden">
+        <!-- SIDEBAR -->
+        <aside class="w-64 bg-white border-r border-[#dddbda] overflow-y-auto hidden md:block shrink-0">
+            <div class="p-3 border-b border-[#dddbda]">
+                <div class="relative">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <input type="text" id="quickFindUI" placeholder="Quick Find" class="w-full pl-8 pr-3 py-1 bg-white border border-[#dddbda] rounded text-[13px] focus:border-[#0176d3] outline-none">
+                </div>
+            </div>
+            
+            <nav class="text-[13px] py-2" id="sidebarNav">
+                <div class="flex items-center px-4 py-1.5 hover:bg-[#f3f3f3] cursor-pointer text-[#444]">
+                    <svg class="w-3 h-3 mr-2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 5l7 7-7 7"/></svg>
+                    <svg class="w-3.5 h-3.5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="font-medium">Setup Home</span>
+                </div>
+                <div class="mt-2">
+                    <div class="flex items-center px-4 py-1.5 hover:bg-[#f3f3f3] cursor-pointer">
+                        <svg class="w-3 h-3 mr-2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7"/></svg>
+                        <span class="font-bold text-[#181818]">Settings</span>
+                    </div>
+                    <div class="ml-4 border-l border-[#dddbda]">
+                        <div class="flex items-center px-4 py-1.5 hover:bg-[#f3f3f3] cursor-pointer text-[#444]">
+                            <svg class="w-3 h-3 mr-2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 5l7 7-7 7"/></svg>
+                            <span>Company Settings</span>
+                        </div>
+                        <div class="flex items-center px-4 py-1.5 bg-[#f3f3f3] cursor-pointer">
+                            <svg class="w-3 h-3 mr-2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7"/></svg>
+                            <span class="font-bold text-[#0176d3]">Loyalty Management</span>
+                        </div>
+                        <div class="ml-4 border-l border-[#dddbda]">
+                            <div class="px-4 py-1.5 bg-[#eef4ff] text-[#0176d3] font-bold cursor-pointer border-l-4 border-[#0176d3]">
+                                Loyalty Management Settings
+                            </div>
+                            <div class="px-4 py-1.5 text-[#444] hover:bg-[#f3f3f3] cursor-pointer">
+                                Loyalty Program Process Setup
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto bg-[#f3f3f3]">
+            <!-- Setup Header -->
+            <div class="bg-white border-b border-[#dddbda] px-6 py-4 sticky top-0 z-10">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-[#b19f7e] p-1.5 rounded">
+                            <svg class="text-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-[#444] uppercase tracking-wider font-semibold leading-tight">Setup</p>
+                            <h1 class="text-lg font-semibold leading-tight">Loyalty Management Settings</h1>
+                        </div>
+                    </div>
+                    <button class="px-3 py-1 border border-[#dddbda] rounded text-sm font-medium text-[#0176d3] bg-white hover:bg-slate-50 transition-colors">
+                        Help for this Page
+                    </button>
+                </div>
+            </div>
+            <div class="p-6 max-w-6xl mx-auto space-y-6">
+                <!-- EXCLUSIVE PAGE SEARCH -->
+                <div class="bg-white border border-[#dddbda] rounded-md p-4 shadow-sm">
+                    <div class="relative w-full max-w-md">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                        <input type="text" id="exclusivePageSearch" placeholder="Search loyalty settings..." class="w-full pl-9 pr-4 py-2 border border-[#dddbda] rounded text-sm focus:border-[#0176d3] focus:ring-1 focus:ring-[#0176d3] outline-none transition-all">
+                    </div>
+                </div>
+                <!-- Einstein Insights Section -->
+                <div class="bg-white border border-[#dddbda] rounded-md p-4 flex items-start gap-4 shadow-sm relative overflow-hidden group">
+                   <div class="absolute top-0 right-0 p-2 opacity-10">
+                        <svg class="w-16 h-16 text-[#0176d3]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+                   </div>
+                   <div class="bg-gradient-to-br from-[#0176d3] to-[#014486] p-2 rounded-full flex-shrink-0">
+                        <svg class="w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+                   </div>
+                   <div class="flex-1">
+                      <div class="flex items-center gap-2 mb-1">
+                        <h3 class="text-sm font-bold text-[#181818]">Einstein Setup Assistance</h3>
+                        <span class="px-1.5 py-0.5 bg-[#0176d3]/10 text-[10px] font-bold text-[#0176d3] rounded uppercase">AI Recommended</span>
+                      </div>
+                      <p class="text-xs text-[#444] leading-relaxed">
+                        Einstein has analyzed your tier configurations. Automating tier assessment rules can improve program efficiency by reducing manual overhead by 34%.
+                        <button onclick="toggleModal(true)" class="ml-1 text-[#0176d3] hover:text-[#014486] hover:underline font-bold transition-colors inline-flex items-center gap-0.5">
+                          Learn more <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                      </p>
+                   </div>
+                </div>
+                <!-- CATEGORIZED SECTIONS CONTAINER -->
+                <div id="settingsContainer" class="space-y-6">
+                    <!-- Dynamic Content Loaded via JS -->
+                </div>
+                
+                <div class="mt-8 text-center text-[#706e6b] text-[11px] pb-12">
+                    <p>Salesforce Loyalty Management • Version 24.2 • User: admin@loyalty.org</p>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- Einstein Modal -->
+    <div id="einsteinModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 modal-overlay hidden">
+        <div class="bg-white w-full max-w-3xl rounded shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <header class="p-4 border-b border-[#dddbda] flex items-center justify-between bg-[#f3f3f3]">
+                <div class="flex items-center gap-3 text-[#0176d3]">
+                    <svg class="w-5 h-5 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                    <h2 class="text-lg font-semibold text-[#181818]">Einstein Setup Assistance: Tier Automation</h2>
+                </div>
+                <button onclick="toggleModal(false)" class="p-1 hover:bg-[#dddbda] rounded transition-colors group">
+                    <svg class="w-6 h-6 text-[#706e6b] group-hover:text-[#181818]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </header>
+            <div class="p-8 overflow-y-auto bg-white">
+                <div class="flex gap-6 mb-8 p-6 bg-[#0176d3]/5 border-l-4 border-[#0176d3] rounded-r-lg">
+                    <svg class="w-10 h-10 text-[#0176d3] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                    <div>
+                       <h3 class="font-bold text-[#181818] text-lg mb-2">Automated Tier Audit</h3>
+                       <p class="text-sm text-[#444] leading-relaxed">
+                          Einstein has analyzed 1.2M transactions in your sandbox. By enabling automatic tier assessment, your members will receive tier-up benefits **2.4 days faster** on average.
+                       </p>
+                    </div>
+                </div>
+                <div class="p-4 bg-slate-50 border border-[#dddbda] rounded-md">
+                   <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-3">
+                         <div class="bg-slate-200 p-1.5 rounded text-slate-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                         </div>
+                         <div>
+                            <p class="text-xs font-bold text-[#181818]">Automation Status</p>
+                            <p class="text-[11px] text-[#444]">Currently set to Manual Evaluation</p>
+                         </div>
+                      </div>
+                      <button onclick="activateAutomation()" class="px-4 py-1.5 bg-[#0176d3] text-white text-xs font-bold rounded hover:bg-[#014486] transition-colors">
+                         Activate Now
+                      </button>
+                   </div>
+                </div>
+            </div>
+            <footer class="p-4 border-t border-[#dddbda] bg-[#f3f3f3] flex justify-end gap-3">
+                <button onclick="toggleModal(false)" class="px-4 py-1.5 border border-[#dddbda] rounded text-sm font-medium text-[#0176d3] bg-white hover:bg-slate-50 transition-colors">Cancel</button>
+                <button class="px-4 py-1.5 bg-[#0176d3] rounded text-sm font-medium text-white hover:bg-[#014486] transition-colors">Open Full Report</button>
+            </footer>
+        </div>
+    </div>
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] hidden">
+       <div class="bg-[#04844b] text-white px-6 py-2.5 rounded shadow-lg flex items-center gap-3">
+         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+         <span class="font-semibold text-sm" id="toastMessage">Settings saved.</span>
+       </div>
+    </div>
+    <!-- Help Button -->
+    <div class="fixed bottom-6 right-6">
+        <button class="flex items-center gap-2 px-4 py-2 bg-[#0176d3] text-white rounded-full shadow-lg hover:bg-[#014486] transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span class="text-sm font-bold">Help & Training</span>
+        </button>
+    </div>
+    <script>
+        const SETTINGS_DATA = [
+            { id: 'points-real-time', category: 'Points Management', title: 'Update Member Points Balance in Real Time', description: 'Update the points balance of loyalty program members as soon as their transactions are processed.', icon: 'Zap', type: 'toggle', defaultValue: true, info: 'Real-time updates may increase processing load.' },
+            { id: 'consolidate-expiration', category: 'Points Management', title: 'Consolidate Member Points for Expiration', description: 'Consolidate members\' fixed or qualifying points balances.', icon: 'RefreshCw', type: 'toggle', defaultValue: true },
+            { id: 'expiration-redemptions', category: 'Points Management', title: 'Add expiration date for Points Credited by Cancelled Redemptions', description: 'Add an expiration date for points credited back to a member\'s balance after redemptions are cancelled.', icon: 'Coins', type: 'toggle', defaultValue: false },
+            { id: 'data-cloud-segment', category: 'Transactions and Promotions', title: 'Verify Member Data Cloud Segment for Transactions and Promotions', description: 'Verify loyalty program members for transactions, promotions, and vouchers.', icon: 'ShieldCheck', type: 'select', options: [{label: 'Query API', value: 'query'}, {label: 'Sync Data', value: 'sync'}], defaultValue: 'query' },
+            { id: 'trace-points', category: 'Transactions and Promotions', title: 'Trace Usage of Points', description: 'Trace points that members earn, redeem, or adjust.', icon: 'Database', type: 'toggle', defaultValue: true },
+            { id: 'negative-balance', category: 'Member Experience', title: 'Members Can Have a Negative Point Balance', description: 'Allow members to continue to earn and redeem points even with a negative point balance.', icon: 'Users', type: 'toggle', defaultValue: true },
+            { id: 'transfer-groups', category: 'Member Experience', title: 'Transfer Points to Member Groups Automatically', description: 'Automatically transfer a member\'s points to their associated member groups.', icon: 'Users', type: 'toggle', defaultValue: true },
+            { id: 'track-engagement', category: 'Member Experience', title: 'Track Member Progress for Engagement Traits Using Promotion Party Usage', description: 'Track member engagement and loyalty based on party usage in promotions.', icon: 'ShieldCheck', type: 'toggle', defaultValue: true },
+            { id: 'voucher-codes', category: 'Rewards', title: 'Generate Codes for Vouchers', description: 'Automatically generate unique alphanumeric codes for vouchers.', icon: 'Ticket', type: 'toggle', defaultValue: true },
+            { id: 'service-excellence', category: 'Member Experience', title: 'Service Excellence for Loyalty Program Member', description: 'Enhance your service experience for loyalty program members.', icon: 'ShieldCheck', type: 'toggle', defaultValue: true },
+            { id: 'opt-out-cloud', category: 'Member Experience', title: 'Customers and Members Can Join and Opt Out from Experience cloud site', description: 'Enable members to join or opt out of your loyalty program on the Experience Cloud site.', icon: 'LogOut', type: 'toggle', defaultValue: true },
+            { id: 'inherit-process', category: 'System Settings', title: 'Inherit Process and Rule Status in Target Orgs after Deployment', description: 'Maintain the status of loyalty program processes and rules when deploying between environments.', icon: 'RefreshCw', type: 'toggle', defaultValue: false },
+            { id: 'tier-assessment', category: 'Points Management', title: 'Refresh Member Tier Assessment Automatically', description: 'Automatically assess members who are eligible for tier assessment based on your tier selection rules.', icon: 'RefreshCw', type: 'toggle', defaultValue: true },
+            { id: 'interest-clubs', category: 'Rewards', title: 'Interest-Based Clubs', description: 'Manage member engagement through special interest clubs.', icon: 'Sparkles', type: 'toggle', defaultValue: true }
+        ];
+        const icons = {
+            Zap: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>',
+            RefreshCw: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>',
+            Coins: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+            ShieldCheck: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>',
+            Database: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>',
+            Users: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>',
+            LogOut: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>',
+            Ticket: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>',
+            Sparkles: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>'
+        };
+        const container = document.getElementById('settingsContainer');
+        const exclusivePageSearch = document.getElementById('exclusivePageSearch');
+        const einsteinModal = document.getElementById('einsteinModal');
+        const toast = document.getElementById('toast');
+        function highlightText(text, query) {
+            if (!query) return text;
+            const parts = text.split(new RegExp(`(${query})`, 'gi'));
+            return parts.map(part => 
+                part.toLowerCase() === query.toLowerCase() ? `<mark>${part}</mark>` : part
+            ).join('');
+        }
+        function renderSettings(query = '') {
+            container.innerHTML = '';
+            const categories = [...new Set(SETTINGS_DATA.map(s => s.category))];
+            let foundAny = false;
+            
+            categories.forEach(cat => {
+                const settings = SETTINGS_DATA.filter(s => s.category === cat && 
+                    (s.title.toLowerCase().includes(query.toLowerCase()) || 
+                     s.description.toLowerCase().includes(query.toLowerCase()))
+                );
+                if (settings.length === 0) return;
+                foundAny = true;
+                const section = document.createElement('div');
+                section.className = 'bg-white border border-[#dddbda] rounded shadow-sm overflow-hidden mb-6';
+                section.innerHTML = `
+                    <div class="bg-[#f9fafb] px-4 py-3 border-b border-[#dddbda] flex items-center justify-between">
+                        <h2 class="text-[14px] font-bold text-[#181818] uppercase tracking-wide">${cat}</h2>
+                        <span class="text-[11px] font-bold text-slate-400">${settings.length} Settings</span>
+                    </div>
+                    <div class="divide-y divide-[#dddbda]" id="cat-${cat.replace(/\s+/g, '-')}"></div>
+                `;
+                container.appendChild(section);
+                const settingsList = section.querySelector(`#cat-${cat.replace(/\s+/g, '-')}`);
+                settings.forEach(s => {
+                    const row = document.createElement('div');
+                    row.className = 'p-5 hover:bg-[#fafafa] transition-colors';
+                    row.innerHTML = `
+                        <div class="flex items-start justify-between">
+                            <div class="flex gap-4">
+                                <div class="mt-1 flex-shrink-0 w-8 h-8 rounded bg-[#706e6b] flex items-center justify-center text-white">
+                                    ${icons[s.icon]}
+                                </div>
+                                <div class="max-w-2xl">
+                                    <h3 class="font-semibold text-[15px] mb-1 text-[#181818] leading-tight">${highlightText(s.title, query)}</h3>
+                                    <p class="text-[13px] text-[#444] leading-relaxed">${highlightText(s.description, query)}</p>
+                                    ${s.info ? `<div class="mt-3 flex gap-2 items-start p-2 bg-blue-50 border-l-2 border-[#0176d3] text-xs text-[#0176d3]">
+                                        <svg class="w-3.5 h-3.5 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <span class="italic">${s.info}</span>
+                                    </div>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0 pt-1">
+                                ${s.type === 'toggle' ? `
+                                    <label class="slds-toggle">
+                                        <input type="checkbox" id="toggle-${s.id}" ${s.defaultValue ? 'checked' : ''} onchange="handleToggle('${s.id}')">
+                                        <span class="slds-slider"></span>
+                                    </label>
+                                ` : `
+                                    <div class="relative w-48">
+                                        <select class="appearance-none w-full px-3 py-1.5 bg-white border border-[#dddbda] rounded text-sm text-[#181818] outline-none" onchange="showToast()">
+                                            ${s.options.map(o => `<option value="${o.value}" ${o.value === s.defaultValue ? 'selected' : ''}>${o.label}</option>`).join('')}
+                                        </select>
+                                        <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                    settingsList.appendChild(row);
+                });
+            });
+            if (!foundAny) {
+                container.innerHTML = `
+                    <div class="py-20 text-center bg-white border border-dashed border-[#dddbda] rounded-md">
+                        <svg class="w-12 h-12 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <p class="text-slate-500 font-medium">No settings found matching "${query}"</p>
+                        <button onclick="clearSearch()" class="text-[#0176d3] text-sm font-bold mt-2 hover:underline">Clear search</button>
+                    </div>
+                `;
+            }
+        }
+        function handleToggle(id) {
+            const setting = SETTINGS_DATA.find(s => s.id === id);
+            if (setting) setting.defaultValue = !setting.defaultValue;
+            showToast();
+        }
+        function showToast() {
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2000);
+        }
+        function toggleModal(show) {
+            einsteinModal.classList.toggle('hidden', !show);
+        }
+        function activateAutomation() {
+            const toggle = document.getElementById('toggle-tier-assessment');
+            if (toggle) {
+                toggle.checked = true;
+                handleToggle('tier-assessment');
+            }
+            toggleModal(false);
+        }
+        function clearSearch() {
+            exclusivePageSearch.value = '';
+            renderSettings();
+        }
+        // Dedicated event listener for the Page Exclusive Search
+        exclusivePageSearch.addEventListener('input', (e) => {
+            renderSettings(e.target.value);
+        });
+        // Initial render
+        renderSettings();
+    </script>
+</body>
+</html>
